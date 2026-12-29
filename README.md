@@ -1498,4 +1498,4 @@ cd / && rm -rf /opt/vision-build && apt-get clean
 
 ---
 
-Vision OS adalah proyek belajar, bukan distribusi resmi Ubuntu atau Kubuntu. Nama dan merek dagang milik pemiliknya masing-masing.
+Vision OS adalah proyek belajar sistem operasi yang dilakukan oleh kelompok01
