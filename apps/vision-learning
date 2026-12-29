@@ -1,0 +1,102 @@
+#!/usr/bin/python3
+import os, shutil, subprocess, gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk
+
+MATERI = os.path.expanduser("~/Materi")
+os.makedirs(MATERI, exist_ok=True)
+
+APPS = [
+    ("VS Code", "Menulis program", ["code"], "vscode"),
+    ("Chrome", "Mencari referensi", ["google-chrome"], "google-chrome"),
+    ("Firefox", "Menjelajah web", ["firefox"], "firefox"),
+    ("Writer", "Membuat laporan", ["libreoffice", "--writer"], "libreoffice-writer"),
+    ("Presentasi", "Membuka dan membuat PPT", ["libreoffice", "--impress"], "libreoffice-impress"),
+    ("PDF", "Membaca modul", ["libreoffice", "--draw"], "libreoffice-draw"),
+    ("VLC", "Memutar video", ["vlc"], "vlc"),
+    ("Edlink", "Kelas online kampus", ["google-chrome", "https://edlink.id"], "edlink"),
+    ("ChatGPT", "Tanya jawab belajar", ["google-chrome", "https://chatgpt.com"], "help-browser"),
+    ("Claude", "Bantu memahami materi", ["google-chrome", "https://claude.ai"], "applications-science"),
+]
+
+CSS = b"""
+window { background: #0b1430; }
+label { color: #eef2ff; }
+.judul { font-size: 28px; font-weight: bold; }
+.redup { color: #9fb0e0; }
+button { background: #16224a; border: 1px solid #2a3a72; border-radius: 12px; padding: 14px; box-shadow: none; text-shadow: none; }
+button:hover, button:focus { background: #23377a; border-color: #6f93ff; }
+list, list row { background: #101b3d; }
+"""
+
+def pesan(teks):
+    d = Gtk.MessageDialog(transient_for=win, modal=True, buttons=Gtk.ButtonsType.OK, text=teks)
+    d.run(); d.destroy()
+
+def buka(_, cmd, nama):
+    if shutil.which(cmd[0]):
+        subprocess.Popen(cmd)
+    else:
+        pesan(nama + " belum terpasang di komputer ini.")
+
+def isi_materi(*_):
+    for r in daftar.get_children():
+        daftar.remove(r)
+    files = sorted(f for f in os.listdir(MATERI) if not f.startswith("."))
+    for f in files or ["Belum ada materi. Klik Buka folder lalu salin modulmu ke sana."]:
+        row = Gtk.ListBoxRow()
+        row.path = os.path.join(MATERI, f) if files else None
+        lab = Gtk.Label(label=f, xalign=0, margin=10)
+        lab.set_line_wrap(True)
+        row.add(lab); daftar.add(row)
+    daftar.show_all()
+
+prov = Gtk.CssProvider(); prov.load_from_data(CSS)
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, 800)
+
+win = Gtk.Window(title="Vision Learning")
+win.set_default_size(820, 520)
+win.set_icon_name("vision-learning")
+win.connect("destroy", Gtk.main_quit)
+utama = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin=22)
+win.add(utama)
+
+kepala = Gtk.Box(spacing=14)
+kepala.pack_start(Gtk.Image.new_from_file("/usr/share/icons/hicolor/scalable/apps/vision-learning.svg"), False, False, 0)
+judul = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+for teks, kelas in (("Vision Learning", "judul"), ("Belajar dan praktikum dalam satu tempat", "redup")):
+    l = Gtk.Label(label=teks, xalign=0); l.get_style_context().add_class(kelas); judul.add(l)
+kepala.pack_start(judul, False, False, 0)
+utama.pack_start(kepala, False, False, 0)
+
+isi = Gtk.Box(spacing=18)
+utama.pack_start(isi, True, True, 0)
+
+grid = Gtk.Grid(column_spacing=10, row_spacing=10, column_homogeneous=True)
+for i, (nama, ket, cmd, ikon) in enumerate(APPS):
+    b = Gtk.Button()
+    box = Gtk.Box(spacing=12)
+    img = Gtk.Image.new_from_icon_name(ikon, Gtk.IconSize.DIALOG); img.set_pixel_size(40)
+    box.pack_start(img, False, False, 0)
+    t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    t.add(Gtk.Label(label=nama, xalign=0))
+    k = Gtk.Label(label=ket, xalign=0); k.get_style_context().add_class("redup"); t.add(k)
+    box.pack_start(t, False, False, 0)
+    b.add(box); b.connect("clicked", buka, cmd, nama)
+    grid.attach(b, i % 2, i // 2, 1, 1)
+isi.pack_start(grid, False, False, 0)
+
+kanan = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+kanan.add(Gtk.Label(label="Materi", xalign=0))
+gulir = Gtk.ScrolledWindow()
+daftar = Gtk.ListBox(); daftar.set_activate_on_single_click(False)
+daftar.connect("row-activated", lambda _, r: r.path and subprocess.Popen(["xdg-open", r.path]))
+gulir.add(daftar)
+kanan.pack_start(gulir, True, True, 0)
+for teks, aksi in (("Buka folder", lambda _: subprocess.Popen(["xdg-open", MATERI])), ("Muat ulang", isi_materi)):
+    b = Gtk.Button(label=teks); b.connect("clicked", aksi); kanan.add(b)
+isi.pack_start(kanan, True, True, 0)
+
+isi_materi()
+win.show_all()
+Gtk.main()

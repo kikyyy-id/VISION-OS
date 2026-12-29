@@ -1,0 +1,128 @@
+Window.SetBackgroundTopColor(0.01, 0.02, 0.05);
+Window.SetBackgroundBottomColor(0.00, 0.01, 0.03);
+
+bgimg = Image("bg.png");
+bg = Sprite();
+disc = Sprite(Image("disc.png"));
+logo = Sprite(Image("logo.png").Scale(260, 260));
+orbit = Sprite(Image("orbit.png"));
+ringimg = Image("ring.png");
+for (i = 0; i < 60; i++) rot[i] = ringimg.Rotate(i * 0.10472);
+ring = Sprite(rot[0]);
+title = Sprite(Image("title.png"));
+line = Sprite(Image("line.png"));
+loading = Sprite(Image("loading.png"));
+track = Sprite(Image("track.png"));
+fillimg = Image("fill.png");
+fill = Sprite();
+tip = Sprite(Image("tip.png"));
+label = Sprite();
+
+t = 0;
+shown = -1;
+lw = 0;
+bw = 0;
+bh = 0;
+
+fun refresh() {
+  global.t++;
+  x = Window.GetX(0);
+  y = Window.GetY(0);
+  cx = x + Window.GetWidth(0) / 2;
+  cy = y + Window.GetHeight(0) / 2;
+
+  W = Window.GetWidth(0) + 2 * x;
+  H = Window.GetHeight(0) + 2 * y;
+  if (W != bw || H != bh) {
+    global.bw = W;
+    global.bh = H;
+    bg.SetImage(bgimg.Scale(W, H));
+  }
+  bg.SetPosition(0, 0, -10);
+
+  disc.SetPosition(cx - 120, cy - 202, 1);
+  logo.SetPosition(cx - 130, cy - 215, 2);
+  orbit.SetPosition(cx - 170, cy - 255, 3);
+  ring.SetImage(rot[Math.Int(t / 2) % 60]);
+  ring.SetPosition(cx - 170, cy - 255, 4);
+  title.SetPosition(cx - 210, cy + 96, 2);
+  line.SetPosition(cx - 35, cy + 162, 2);
+
+  if (Plymouth.GetMode() == "boot") target = Math.Int(real * 125);
+  else target = Math.Int(t * 2);
+  if (target > 100) target = 100;
+  if (p < target) global.p++;
+  v = p;
+  end = Math.Int(360 * v / 100);
+
+  loading.SetPosition(cx - 180, cy + 270, 2);
+  track.SetPosition(cx - 181, cy + 295, 2);
+  fill.SetPosition(cx - 180, cy + 296, 3);
+  tip.SetPosition(cx - 180 + end - 24, cy + 277, 4);
+  if (v != shown) {
+    global.shown = v;
+    fill.SetImage(fillimg.Scale(end + 1, 10));
+    img = Image.Text(v + "%", 1, 1, 1, 1, "Sans Bold 13");
+    global.lw = img.GetWidth();
+    label.SetImage(img);
+  }
+  label.SetPosition(cx + 180 - lw, cy + 268, 3);
+}
+Plymouth.SetRefreshFunction(refresh);
+
+real = 0;
+p = 0;
+fun onboot(duration, progress) {
+  global.real = progress;
+}
+Plymouth.SetBootProgressFunction(onboot);
+
+fun onquit() {
+  global.p = 100;
+  refresh();
+}
+Plymouth.SetQuitFunction(onquit);
+
+hello = Sprite(Image("hello.png"));
+hello.SetOpacity(0);
+wt = 0;
+
+fun intro() {
+  refresh();
+  if (Plymouth.GetMode() == "boot") global.wt++;
+  else global.wt = 225;
+
+  a = 1;
+  if (wt < 25) a = wt / 25;
+  if (wt > 200) a = (225 - wt) / 25;
+  if (a < 0) a = 0;
+  b = (wt - 200) / 25;
+  if (b < 0) b = 0;
+  if (b > 1) b = 1;
+  if (wt < 200) global.p = 0;
+
+  cx = Window.GetX(0) + Window.GetWidth(0) / 2;
+  cy = Window.GetY(0) + Window.GetHeight(0) / 2;
+  hello.SetPosition(cx - 450, cy - 110, 10);
+  hello.SetOpacity(a);
+
+  disc.SetOpacity(b);
+  logo.SetOpacity(b);
+  orbit.SetOpacity(b);
+  ring.SetOpacity(b);
+  title.SetOpacity(b);
+  line.SetOpacity(b);
+  loading.SetOpacity(b);
+  track.SetOpacity(b);
+  fill.SetOpacity(b);
+  tip.SetOpacity(b);
+  label.SetOpacity(b);
+}
+Plymouth.SetRefreshFunction(intro);
+
+fun selesai() {
+  global.wt = 225;
+  global.p = 100;
+  intro();
+}
+Plymouth.SetQuitFunction(selesai);
