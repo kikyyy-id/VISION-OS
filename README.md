@@ -1493,13 +1493,8 @@ cd / && rm -rf /opt/vision-build && apt-get clean
 ---
 
 ## Rencana perbaikan
-
-- [ ] Di `kumpulkan.sh`, sesudah baris `source .../semua.sh`, tambahkan `rm -f "$ROOT/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/displays.xml"`
 - [ ] Salin ikon `vision-learning.svg`
-- [ ] Perbaiki posisi jam
-- [ ] Tombol PDF di Menu Belajar masih memakai LibreOffice Draw, ganti ke `evince`
 - [ ] Uji ulang boot mode grafis biasa
-- [ ] Rilis rc2
 
 ---
 
