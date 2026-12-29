@@ -271,16 +271,6 @@ mv displays.xml displays.bak && sudo reboot
 
 ---
 
-## Kekurangan yang Diketahui
-
-- [ ] `displays.xml` masih ada di ISO rc1, sehingga desktop hitam setelah instalasi
-- [ ] Posisi jam belum menyesuaikan resolusi
-- [ ] Satu ikon pada panel tidak tampil
-- [ ] Boot mode grafis biasa perlu diuji ulang
-- [ ] Perbaikan di atas direncanakan untuk rc2
-
----
-
 ## Catatan
 
 Vision OS adalah proyek belajar, bukan distribusi resmi Ubuntu atau Kubuntu. Kit kustomisasi berasal dari dosen pengampu. Semua nama dan merek dagang milik pemiliknya masing-masing.
