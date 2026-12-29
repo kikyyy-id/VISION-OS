@@ -4,8 +4,6 @@
 
 Vision OS adalah hasil kustomisasi **Ubuntu 24.04 LTS** dengan desktop **Xfce** untuk kegiatan belajar dan praktikum. Proyek ini dikerjakan untuk Project Akhir Praktikum Sistem Operasi, D4 Teknologi Rekayasa Perangkat Lunak, Politeknik Negeri Banyuwangi, tahun akademik 2026/2027.
 
-**Kelompok 01** · Ahmad Riski
-
 ## Daftar Isi
 
 1. [Identitas produk](#identitas-produk)
@@ -16,7 +14,6 @@ Vision OS adalah hasil kustomisasi **Ubuntu 24.04 LTS** dengan desktop **Xfce** 
 6. [Project Akhir 4: Rilis ISO](#project-akhir-4-rilis-iso)
 7. [Uji di VM baru dan error yang muncul](#uji-di-vm-baru-dan-error-yang-muncul)
 8. [Cara memasang](#cara-memasang)
-9. [Kekurangan yang diketahui](#kekurangan-yang-diketahui)
 
 ---
 
